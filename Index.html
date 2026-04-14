@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Банковский тренажёр: Ситуационное руководство | Лёгкая версия</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(125deg, #f0f3fa 0%, #faf5ff 100%);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .glass-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(18px);
+      border-radius: 3rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.6);
+      padding: 2rem 2rem;
+    }
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      background: linear-gradient(130deg, #2e3b4e, #8B5CF6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .hero-icon { font-size: 2.2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05)); }
+    .hero p {
+      background: rgba(255,255,240,0.5);
+      backdrop-filter: blur(4px);
+      display: inline-block;
+      padding: 0.3rem 1.2rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      color: #4B5563;
+      margin-top: 0.5rem;
+    }
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: rgba(255, 255, 245, 0.96);
+      backdrop-filter: blur(20px);
+      border-radius: 2rem;
+      padding: 2rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 30px 40px -20px rgba(0,0,0,0.2);
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.8rem 0;
+      border: 1px solid #dfd9cf;
+      border-radius: 1.5rem;
+      background: rgba(255,255,250,0.9);
+    }
+    .modal-content button {
+      background: #8B5CF6;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    .modal-content button:hover { background: #7C3AED; transform: scale(0.98); }
+    .user-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 245, 0.6);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 0.8rem 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .user-info { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar {
+      background: #8B5CF6;
+      width: 48px;
+      height: 48px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+    }
+    .user-stats strong { color: #2d3a4b; }
+    .user-stats span { color: #8B5CF6; font-weight: 700; font-size: 1.3rem; }
+    .buttons-group { display: flex; gap: 0.8rem; }
+    .leaderboard-toggle, .export-toggle {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139,92,246,0.25);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #4A5568;
+    }
+    .leaderboard-toggle:hover, .export-toggle:hover { background: rgba(139,92,246,0.25); transform: translateY(-2px); }
+    .theory-block {
+      background: rgba(255, 250, 245, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .theory-header { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; margin-bottom: 1rem; }
+    .theory-header h3 { color: #2d3a4b; font-weight: 550; }
+    .theory-toggle {
+      background: rgba(139,92,246,0.2);
+      width: 28px; height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 30px;
+    }
+    .theory-content.collapsed { display: none; }
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .style-card {
+      background: rgba(255,255,245,0.7);
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border-left: 4px solid #A78BFA;
+    }
+    .style-card .style-name { font-weight: 700; color: #8B5CF6; margin-bottom: 0.3rem; }
+    .rule-list { margin: 0.8rem 0 0 1.2rem; line-height: 1.5; }
+    .level-panel {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .level-btn {
+      background: rgba(245, 240, 250, 0.7);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(139,92,246,0.3);
+      padding: 0.6rem 1.8rem;
+      border-radius: 60px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #2d3a4b;
+    }
+    .level-btn.active { background: #8B5CF6; color: white; border: none; box-shadow: 0 6px 14px rgba(139,92,246,0.25);}
+    .level-btn.completed { background: #2d3a4b; color: white; border: none; }
+    .level-btn.completed::after { content: " ✓"; }
+    .case-card {
+      background: rgba(255, 255, 250, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+    .badge-level {
+      background: #2d3a4b;
+      color: #FEF7E6;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+      display: inline-block;
+      margin-bottom: 1.2rem;
+    }
+    .scenario {
+      font-size: 1.2rem;
+      font-weight: 550;
+      color: #2A3B32;
+      border-left: 5px solid #A78BFA;
+      padding-left: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .question { font-weight: 600; margin: 1rem 0; color: #6D28D9; }
+    .options { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.8rem; }
+    .option {
+      background: rgba(255,255,245,0.7);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 1.2rem;
+      padding: 0.8rem 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      transition: all 0.2s;
+    }
+    .option:hover { background: rgba(139,92,246,0.12); transform: translateX(5px); }
+    .option.selected { background: rgba(139,92,246,0.2); border-color: #8B5CF6; }
+    .option-letter {
+      background: #ECE8F0;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #4C3B6B;
+    }
+    .feedback-area {
+      background: rgba(44, 74, 62, 0.04);
+      border-radius: 1.3rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-left: 4px solid #A78BFA;
+    }
+    .action-buttons { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+    .btn {
+      background: rgba(245,240,250,0.8);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(0,0,0,0.05);
+      padding: 0.6rem 1.3rem;
+      border-radius: 50px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary { background: #8B5CF6; color: white; border: none; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .score { text-align: right; font-size: 0.85rem; font-weight: 500; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,0.05); color: #5B6E62; }
+    .reminder {
+      background: rgba(139,92,246,0.08);
+      border-radius: 1rem;
+      padding: 0.7rem 1.2rem;
+      margin-top: 0.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #5B21B6;
+    }
+    @media (max-width: 720px) { .glass-container { padding: 1rem; } }
+  </style>
+</head>
+<body>
+<div class="glass-container" id="app">
+  <div class="hero">
+    <h1><span class="hero-icon">🌿</span><span>Ситуационный лидер. Банк</span></h1>
+    <p>воздушный тренажёр · 15 кейсов · рейтинг · экспорт PDF</p>
+  </div>
+  <div id="mainContent"></div>
+  <div id="theoryBlock"></div>
+  <div class="level-panel" id="levelPanel"></div>
+  <div id="caseArea"></div>
+  <div class="score" id="scoreDisplay"></div>
+</div>
+<div id="pdfExportTemplate" style="display: none;"><div style="font-family: 'Inter',sans-serif; padding:2rem; max-width:800px; margin:0 auto;"><div style="text-align:center;"><h1 style="color:#2d3a4b;">🌿 Ситуационный лидер. Банк</h1><p style="color:#8B5CF6;">Официальный отчёт о результатах</p><hr></div><div><p><strong>📅 Дата выгрузки:</strong> <span id="exportDateTime"></span></p><p><strong>👤 Участник:</strong> <span id="exportUserName"></span></p><p><strong>🏆 Итоговый счёт:</strong> <span id="exportTotalScore"></span> баллов</p></div><div style="background:#f5f3ff; padding:1rem; border-radius:1rem;"><h3>📊 Прогресс по уровням</h3><div id="exportLevelsProgress"></div></div><div style="background:#f5f3ff; padding:1rem; border-radius:1rem; margin-top:1rem;"><h3>📋 Детали по каждому кейсу</h3><div id="exportDetails"></div></div><div style="margin-top:1.5rem; text-align:center; font-size:11px;">Сгенерировано в тренажёре «Ситуационный лидер. Банк»</div></div></div>
+
+<script>
+  // ======================= ПОЛНАЯ БАЗА КЕЙСОВ (развёрнутая, полные формулировки, обратная связь) =======================
+  const casesDB = {
+    junior: [
+      { id: "J1", name: "Новый сотрудник по взысканию", scenario: "В отдел по работе с проблемной задолженностью принят молодой сотрудник. Он горит желанием, задерживается, делает пометки. Но его обзвоны должников вызывают жалобы: путается в скриптах, неверно считает пени по сложным договорам.", question: "Каковы ваши первые шаги в управлении этим сотрудником?", options: [
+        { text: "Дать ему полную свободу: «Ты справишься, методология у тебя есть, если что — обращайся».", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Делегирование (S4) преждевременно. У сотрудника низкая компетенция. Отсутствие контроля приведёт к росту ошибок и быстрому разочарованию." },
+        { text: "Поручить наставничество опытному специалисту отдела, а самим проводить еженедельную проверку KPI без погружения.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Идея наставничества верна, но еженедельный контроль — слишком редок для новичка. Нужен частый фидбек и совместная работа." },
+        { text: "Сесть рядом, показать алгоритм работы с каждым типом договоров, провести совместный обзвон, объясняя логику каждого шага, и попросить вести дневник ошибок для совместного разбора.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Это стиль S2 «Продавать/Наставлять» (низкая компетенция, высокая вовлеченность). Вы сохраняете энтузиазм через объяснение смысла, даёте чёткую структуру и контроль, формируя навык." }
+      ] },
+      { id: "J2", name: "Аналитик данных", scenario: "Молодой аналитик данных в розничном кредитовании генерирует блестящие идеи по скорингу. Владеет Python, SQL. Но игнорирует утверждённые формы отчётности, сдаёт данные в произвольном формате.", question: "Какое управленческое решение оптимально?", options: [
+        { text: "Перевести его в ИТ-департамент, где ценят креативность, чтобы не мучить регламентами.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Вы решаете проблему форматов, но теряете ценного аналитика для своего подразделения." },
+        { text: "Объяснить связь аналитики с требованиями риск-менеджмента, показать логику форм и ввести совместную проверку первых трёх отчётов.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Стиль S2 «Продавать/Наставлять». Объяснение «зачем» сохраняет мотивацию, контроль формирует новую компетенцию." },
+        { text: "Выдать письменный выговор и потребовать сдавать отчёты строго по форме без обсуждений.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Жесткое указание (S1) без объяснения демотивирует креативного сотрудника." }
+      ] },
+      { id: "J3", name: "Операционист", scenario: "Новый операционист в отделении банка. Очень старается, но постоянно ошибается в проведении платёжных поручений: путает корреспондентские счета, задерживает обработку. Плачет в перерывах, боится потерять работу.", question: "Как выстроить работу с операционистом?", options: [
+        { text: "Успокоить, сказать, что всё получится, и оставить его одного — пусть сам разбирается в инструкциях.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Поддержка есть, но отсутствие контроля и обучения только усугубит ошибки." },
+        { text: "Временно перевести на более простые задачи, чтобы не создавать стресс, без дополнительного обучения.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Снижение сложности уменьшит ошибки, но без развития навыков проблема вернётся." },
+        { text: "Ежедневно проводить 20-минутные сессии совместной обработки сложных платежей, давать чек-лист, проверять каждую операцию и хвалить за успехи.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Стиль S2: наставничество + контроль. Высокая вовлечённость + низкая компетенция требуют совместной работы." }
+      ] },
+      { id: "J4", name: "Стажёр комплаенс", scenario: "Стажёр отдела комплаенс закончил престижный вуз, активно предлагает новые идеи по мониторингу транзакций, но не знает внутренних регламентов банка и допускает ошибки в базовых отчётах 101-ФЗ.", question: "Ваша стратегия развития стажёра?", options: [
+        { text: "Полностью делегировать ему доработку регламентов — пусть учится на своих ошибках.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Стажёр не готов к самостоятельности (S4 преждевременен). Ошибки могут привести к штрафам." },
+        { text: "Назначить жёсткий надзор с ежечасной проверкой и запретить любую инициативу до особого распоряжения.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Перегиб. Убивает инициативу. Нужен баланс между обучением и контролем." },
+        { text: "Составить дорожную карту обучения, закрепить наставника, первое время проверять отчёты вместе, поощрять идеи, но внедрять их только после вашего одобрения.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S2 (наставничество) + элементы поддержки. Развиваем сильные стороны, закрываем пробелы в регламентах." }
+      ] },
+      { id: "J5", name: "Специалист по взысканию", scenario: "В департамент пришёл молодой специалист по взысканию. Энергичный, хочет перерабатывать, но в переговорах с должниками использует недопустимые формулировки (угрозы), что грозит жалобами в ЦБ.", question: "Как действовать руководителю?", options: [
+        { text: "Поручить ему изучать скрипты самостоятельно, раз в месяц проверять записи разговоров.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Слишком мягко и редко. Риск репутационных потерь высок." },
+        { text: "Уволить сразу — банк не терпит рисков.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Крайняя мера. Сотрудник мотивирован, его можно обучить корректным техникам." },
+        { text: "Ежедневно прослушивать 2-3 его звонка, совместно разбирать ошибки, давать чёткие речевые модули и ролевые модели звонков до полного усвоения.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S2 — наставничество с усиленным контролем. Высокая вовлечённость, низкая компетенция в правовом поле." }
+      ] }
+    ],
+    middle: [
+      { id: "M1", name: "Выгоревший эксперт", scenario: "Ведущий кредитный специалист, 15 лет в банке, безупречно знает методологию. Последние полгода отчитывается без энтузиазма, на совещаниях молчит, на предложение возглавить проект отвечает: «Делайте, что хотите, мне всё равно».", question: "Какой стиль управления наиболее эффективен?", options: [
+        { text: "Перевести на менее ответственный участок, а на его место назначить мотивированного молодого сотрудника.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Вы теряете экспертизу и демотивируете ветерана понижением." },
+        { text: "Вызвать на личную беседу, признать вклад, спросить о причинах апатии и публично делегировать сложный проект с правом самостоятельно принимать решения без контроля.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Стиль S3 «Участвовать/Поддерживать» (высокая компетенция, низкая вовлеченность). Возвращаем значимость через доверие." },
+        { text: "Провести жёсткий разговор с указанием на снижение эффективности, установить ежедневный контроль за каждым действием.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Гиперконтроль усилит демотивацию. S1 здесь разрушителен." }
+      ] },
+      { id: "M2", name: "Звезда-нарушитель", scenario: "Руководитель отдела по работе с крупным корпоративным бизнесом приносит 40% выручки департамента. Гениальный переговорщик, но игнорирует комплаенс: проводит сделки в обход службы безопасности, нарушает лимиты полномочий.", question: "Как выстроить взаимодействие, чтобы сохранить выручку и не допустить регуляторных рисков?", options: [
+        { text: "Установить тотальный контроль: обязать согласовывать каждый шаг, подключить второго специалиста для отслеживания регламентов.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Гиперконтроль демотивирует «звезду». Высок риск ухода." },
+        { text: "Признать исключительность, повысить лимиты полномочий, освободив от части согласований, но с условием: ежемесячный аудит сделок и лишение бонуса за нарушения.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S4 (делегирование) + ограничители. Даёте свободу и признание, но вводите постконтроль и матответственность." },
+        { text: "Провести беседу о важности культуры, попросить подавать пример коллегам и сдать отчёт о соблюдении регламентов.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Мягкая беседа без механизмов контроля воспринимается как слабость." }
+      ] },
+      { id: "M3", name: "Руководитель без инициативы", scenario: "Руководитель отдела платежей перестал проявлять инициативу, но технически идеально исполняет свои обязанности. Говорит: «Я своё отработал, не ждите от меня новых идей, платите зарплату — буду делать ровно по инструкции».", question: "Какое управленческое действие предпочтительно?", options: [
+        { text: "Поручить ему внедрение нового платёжного шлюза без дополнительного обучения, чтобы встряхнуть.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Без восстановления вовлечённости новая задача вызовет саботаж." },
+        { text: "Пригласить на стратегическую сессию, спросить совета по оптимизации процессов, публично отметить его опыт и включить в рабочую группу по улучшениям с правом голоса.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S3 — участие и поддержка. Возвращаем чувство значимости через включение в принятие решений." },
+        { text: "Установить жёсткий KPI по количеству новых идей и штрафовать за отсутствие.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Негативная мотивация усугубит отчуждение. Неэффективно." }
+      ] },
+      { id: "M4", name: "Начальник валютного контроля", scenario: "Начальник отдела валютного контроля очень компетентен, но после серии выговоров за мелкие нарушения от вышестоящего руководства стал работать «от звонка до звонка», избегает любой ответственности.", question: "Ваши действия для возвращения проактивности?", options: [
+        { text: "Устроить публичную «порку» на планёрке для мотивации.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Уничтожит остатки лояльности." },
+        { text: "Провести приватную встречу, заверить в своём доверии, снять излишний микроконтроль, делегировать принятие решений в его зоне ответственности.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S3 — восстановление доверия через поддержку и снятие гиперконтроля." },
+        { text: "Перевести на должность без ответственности, а на его место поставить амбициозного заместителя.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Потеряете ценного эксперта. Крайняя мера." }
+      ] },
+      { id: "M5", name: "Казначей-нарушитель", scenario: "Главный казначей банка управляет ликвидностью виртуозно, но последнее время нарушает лимиты открытой валютной позиции, аргументируя: «Рынок даёт возможность заработать, регламенты старые».", question: "Как совместить свободу и соблюдение лимитов?", options: [
+        { text: "Запретить все операции без вашего письменного согласия, ввести второго подписанта.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Избыточный контроль убьёт эффективность казначейства." },
+        { text: "Признать его экспертизу, но установить чёткие коридоры: расширенные лимиты на месяц с ежедневным пост-мониторингом, и за любое превышение — депремирование.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S4 с контролем результатов. Даёте гибкость, но вводите измеримые санкции." },
+        { text: "Уволить за системные нарушения — безопасность важнее прибыли.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Крайность. Можно договориться, сохранив талант." }
+      ] }
+    ],
+    expert: [
+      { id: "E1", name: "Паника перед ЦБ", scenario: "Завтра внеплановая проверка ЦБ. Главный комплаенс-специалист, обычно собранный, в панике: обнаружил расхождение в отчётности, не спит третьи сутки, мечется: «Всё горит, ничего не успеваю».", question: "Как построить работу с ним в ближайшие сутки?", options: [
+        { text: "Собрать экстренное совещание, попросить презентовать проблему команде и совместно искать решение.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. В режиме паники демократия усиливает хаос. Сотрудник нуждается в структуре." },
+        { text: "Успокоить, сказать, что доверяете экспертизе, и попросить взять себя в руки.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Поддержка без структурирования задачи неэффективна." },
+        { text: "Чётко поставить задачу: «Я беру коммуникацию с регулятором. Ты исправляешь отчётность строго по чек-листу. Докладываешь каждый час. Вопросы только по делу. Я рядом».", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Временный S1 для высококомпетентного, но дезорганизованного стрессом." }
+      ] },
+      { id: "E2", name: "Кризис с экспертом", scenario: "Служба безопасности заблокировала сделку из-за ошибки ведущего эксперта Андрея. Андрей в ярости, отказывается переделывать договор: «Формальность, я знаю клиента 5 лет!». Комитет через 45 минут.", question: "Ваши действия в первую очередь?", options: [
+        { text: "Дать Андрею выговориться, предложить перерыв, чтобы остыл.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Время уходит. Мягкость воспримется как слабость." },
+        { text: "Жёстко: «Андрей, стоп. Режим красный. Садимся и строго по шаблону комплаенса вносим правки. Контролирую каждый шаг».", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S1 в кризисной ситуации с нелояльным, но компетентным сотрудником." },
+        { text: "Переложить задачу на другого аналитика, изолировав Андрея.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Потеря времени и ключевой экспертизы." }
+      ] },
+      { id: "E3", name: "Новая IT-платформа", scenario: "После внедрения новой IT-платформы вся команда фронт-офиса дезориентирована. Даже опытные сотрудники допускают ошибки в проведении операций. Уровень стресса зашкаливает.", question: "Какую стратегию выбрать в ближайшую неделю?", options: [
+        { text: "Провести тимбилдинг и дать неделю на адаптацию без контроля.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Недостаточно. Нужен активный контроль и обучение." },
+        { text: "Ввести режим «парных эскалаций»: каждый критический платеж согласовывать с руководителем, проводить ежедневные 15-минутные разборы типовых ошибок.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S1 с элементами наставничества. Временное усиление контроля." },
+        { text: "Делегировать разработку новой инструкции самим сотрудникам и полностью положиться на их самообучение.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Слишком рискованно в условиях низкой компетенции." }
+      ] },
+      { id: "E4", name: "Апатия после трагедии", scenario: "Директор департамента риск-менеджмента — признанный эксперт, но после личной трагедии стал апатичным, пропускает встречи, команда разваливается. При этом его квалификация осталась высокой.", question: "Какое управленческое решение в данной чувствительной ситуации?", options: [
+        { text: "Заменить его на время заместителем, а его отправить в оплачиваемый отпуск на месяц.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Риск потери сотрудника без диалога." },
+        { text: "Пригласить на доверительную беседу, предложить гибкий график, снизить нагрузку на операционку, но сохранить ключевые стратегические задачи, подчеркнув ценность его опыта.", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! S3 с человеко-центричностью. Высокая компетенция + временно низкая вовлечённость требуют поддержки." },
+        { text: "Ужесточить контроль и требовать полной отдачи под угрозой увольнения.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Уничтожит сотрудника." }
+      ] },
+      { id: "E5", name: "Ошибка на переговорах", scenario: "На переговорах с крупнейшим клиентом ваш топ-менеджер по работе с госсектором допустил грубую ошибку в презентации финансовой модели. Клиент готов уйти. Менеджер в ступоре, просит вас вмешаться.", question: "Как поступить, чтобы спасти клиента и развить сотрудника?", options: [
+        { text: "Полностью взять переговоры на себя, отстранив менеджера от процесса.", correctness: "wrong", points: 0, feedback: "❌ НЕВЕРНО. Клиент спасён, но сотрудник теряет уверенность." },
+        { text: "Выйти на встречу вместе, перед этим чётко проговорив: «Вы отвечаете за цифры, я за стратегию. Исправляем модель по шаблону, затем ты ведёшь блок тарифов. Я рядом».", correctness: "correct", points: 2, feedback: "✅ ВЕРНО! Комбинация S1 и S3. Развиваем, страхуем, сохраняем лицо." },
+        { text: "Отправить менеджера на двухнедельный курс по презентациям, а клиента временно передать другому.", correctness: "partial", points: 1, feedback: "⚠️ ЧАСТИЧНО ВЕРНО. Потеря клиента неизбежна. Нужен кризисный менеджмент." }
+      ] }
+    ]
+  };
+
+  let users = [], currentUser = null, currentLevel = "junior", currentCaseIndex = 0, answerGiven = false, selectedOptionIndex = null, currentCaseObject = null, theoryCollapsed = false;
+  function loadUsers() { const s = localStorage.getItem("situational_leader_users_v6"); if (s) users = JSON.parse(s); }
+  function saveUsers() { localStorage.setItem("situational_leader_users_v6", JSON.stringify(users)); }
+  function calculateTotalScore(user) { let t = 0; for (let l in user.progress) for (let c in user.progress[l]) t += user.progress[l][c]; return t; }
+  function getLeaderboard() { return [...users].sort((a,b)=>calculateTotalScore(b)-calculateTotalScore(a)).slice(0,10); }
+  function updateUserInStorage() { const i = users.findIndex(u=>u.name===currentUser.name); if(i!==-1) users[i]=currentUser; else users.push(currentUser); saveUsers(); }
+  function isAllCasesCompleted(level) { return Object.keys(currentUser.progress[level]||{}).length === casesDB[level].length; }
+  function showRegistrationModal() {
+    const m=document.createElement('div'); m.className='modal';
+    m.innerHTML=`<div class="modal-content"><h2>🌿 Добро пожаловать</h2><p>Введите ваше имя для рейтинга</p><input id="regName" placeholder="Имя"><div id="regError" class="error-msg"></div><button id="regBtn">Начать обучение</button></div>`;
+    document.body.appendChild(m);
+    document.getElementById('regBtn').onclick=()=>{ const name=document.getElementById('regName').value.trim(); if(!name){ document.getElementById('regError').innerText='Введите имя'; return; } let ex=users.find(u=>u.name===name); if(ex) currentUser=JSON.parse(JSON.stringify(ex)); else currentUser={name,progress:{junior:{},middle:{},expert:{}},registeredAt:new Date().toISOString()}; updateUserInStorage(); m.remove(); initApp(); };
+  }
+  function initApp(){ renderUserPanel(); renderTheory(); renderLevelPanel(); renderCurrentCase(); }
+  function renderUserPanel(){
+    const total=calculateTotalScore(currentUser);
+    document.getElementById('mainContent').innerHTML=`<div class="user-panel"><div class="user-info"><div class="user-avatar">🌿</div><div class="user-stats"><strong>${currentUser.name}</strong><br>🏆 баллов: <span>${total}</span></div></div><div class="buttons-group"><button class="leaderboard-toggle" id="showLeaderboardBtn">📊 Лидеры</button><button class="export-toggle" id="exportPdfBtn">📄 Экспорт PDF</button></div></div><div class="reminder">✨ В конце обучения обязательно нажмите «Экспорт PDF», чтобы сохранить официальный отчёт о результатах.</div>`;
+    document.getElementById('showLeaderboardBtn').onclick=()=>{ const lb=getLeaderboard(); let rows=''; lb.forEach((u,i)=>{rows+=`<tr><td>${i+1}<td>${u.name}<td><strong>${calculateTotalScore(u)}</strong>`;}); const modal=document.createElement('div'); modal.className='modal'; modal.innerHTML=`<div class="modal-content"><button class="close-leaderboard" id="closeLb" style="float:right;">✖</button><h3>🏆 Топ лидеров</h3><table>${rows}~</div>`; document.body.appendChild(modal); document.getElementById('closeLb').onclick=()=>modal.remove(); };
+    document.getElementById('exportPdfBtn').onclick=()=>{
+      const now=new Date(); const fd=now.toLocaleString('ru-RU');
+      const tpl=document.getElementById('pdfExportTemplate').cloneNode(true); tpl.style.display='block';
+      tpl.querySelector('#exportDateTime').innerText=fd; tpl.querySelector('#exportUserName').innerText=currentUser.name; tpl.querySelector('#exportTotalScore').innerText=calculateTotalScore(currentUser);
+      let lvlHtml='', detHtml='';
+      for(let lvl of ['junior','middle','expert']){
+        const solved=Object.keys(currentUser.progress[lvl]||{}).length, total=casesDB[lvl].length, pts=Object.values(currentUser.progress[lvl]||{}).reduce((a,b)=>a+b,0);
+        lvlHtml+=`<p>${lvl==='junior'?'Junior':lvl==='middle'?'Middle':'Expert'}: ${solved}/${total} кейсов, ${pts} баллов</p>`;
+        detHtml+=`<h4>${lvl==='junior'?'🌱 Junior':lvl==='middle'?'⚖️ Middle':'🎯 Expert'}</h4><ul>`;
+        for(let c of casesDB[lvl]){ const sc=currentUser.progress[lvl]?.[c.id]||0; const st=sc===2?'✅ верно (2 балла)':(sc===1?'⚠️ частично (1 балл)':'❌ не решён (0)'); detHtml+=`<li><strong>${c.name}</strong>: ${st}</li>`; }
+        detHtml+=`</ul>`;
+      }
+      tpl.querySelector('#exportLevelsProgress').innerHTML=lvlHtml; tpl.querySelector('#exportDetails').innerHTML=detHtml;
+      document.body.appendChild(tpl);
+      html2pdf().set({margin:[0.5,0.5,0.5,0.5], filename:`leader_${currentUser.name}.pdf`, image:{type:'jpeg'}, html2canvas:{scale:2}}).from(tpl).save().then(()=>tpl.remove());
+    };
+  }
+  function renderTheory(){
+    document.getElementById('theoryBlock').innerHTML=`<div class="theory-block"><div class="theory-header" id="theoryHeader"><div class="theory-toggle" id="theoryToggle">▼</div><h3>📖 Модель ситуационного руководства (Херси — Бланшара)</h3></div><div class="theory-content" id="theoryContent"><div><strong>🎯 Зачем?</strong><br>Универсального стиля управления не существует. Ситуационное руководство помогает диагностировать уровень зрелости сотрудника (компетенция + вовлечённость) и гибко подбирать стиль: от жёстких указаний до полного делегирования. В банковской сфере цена ошибки особенно высока — регуляторные риски, комплаенс, качество обслуживания.</div><div class="theory-grid"><div class="style-card"><div class="style-name">S1 · Указывать</div><p>Низкая компетенция, низкая вовлечённость → чёткие инструкции, жёсткий контроль, конкретные сроки.</p></div><div class="style-card"><div class="style-name">S2 · Наставлять / Продавать</div><p>Низкая компетенция, высокая вовлечённость → объясняем «почему», обучаем, даём обратную связь.</p></div><div class="style-card"><div class="style-name">S3 · Участвовать / Поддерживать</div><p>Высокая компетенция, низкая вовлечённость → слушаем, доверяем, вовлекаем в принятие решений.</p></div><div class="style-card"><div class="style-name">S4 · Делегировать</div><p>Высокая компетенция, высокая вовлечённость → передаём ответственность, контролируем только результат.</p></div></div><div class="rule-list"><strong>📌 Правила тренажёра:</strong><ul><li>3 уровня сложности: Junior (5 кейсов), Middle (5), Expert (5).</li><li>За каждый кейс можно получить 0, 1 или 2 балла (верный ответ — 2, частично верный — 1, неверный — 0).</li><li>После ответа вы видите развёрнутую обратную связь и набранные баллы.</li><li>Кейс можно перепроходить сколько угодно — засчитывается максимальный балл.</li><li>После прохождения всех кейсов уровня открывается следующий уровень.</li><li><strong>В конце обучения обязательно нажмите «Экспорт PDF» — сохраните официальный отчёт о результатах.</strong></li></ul></div></div></div>`;
+    const tc=document.getElementById('theoryContent'), tg=document.getElementById('theoryToggle');
+    tg.onclick=()=>{ theoryCollapsed=!theoryCollapsed; if(theoryCollapsed){ tc.classList.add('collapsed'); tg.innerText='▶'; }else{ tc.classList.remove('collapsed'); tg.innerText='▼'; } };
+  }
+  function renderLevelPanel(){
+    const p=document.getElementById('levelPanel');
+    p.innerHTML=['junior','middle','expert'].map(l=>{ const s=Object.keys(currentUser.progress[l]||{}).length, t=casesDB[l].length; return `<button class="level-btn ${currentLevel===l?'active':''} ${s===t&&t?'completed':''}" data-level="${l}">${l==='junior'?'🌱 Junior':l==='middle'?'⚖️ Middle':'🎯 Expert'} (${s}/${t})</button>`; }).join('');
+    document.querySelectorAll('.level-btn').forEach(b=>b.onclick=()=>{ currentLevel=b.dataset.level; currentCaseIndex=0; answerGiven=false; selectedOptionIndex=null; renderLevelPanel(); renderCurrentCase(); });
+  }
+  function getCurrentCase(){ const c=casesDB[currentLevel]; if(currentCaseIndex>=c.length) currentCaseIndex=0; return c[currentCaseIndex]; }
+  function markCase(caseId,pts){ if(!currentUser.progress[currentLevel][caseId]||currentUser.progress[currentLevel][caseId]<pts){ currentUser.progress[currentLevel][caseId]=pts; updateUserInStorage(); renderUserPanel(); renderLevelPanel(); } }
+  function renderCurrentCase(){
+    const caze=getCurrentCase(); currentCaseObject=caze;
+    const solvedPts=currentUser.progress[currentLevel][caze.id]||null; const isDone=solvedPts!==null;
+    let optsHtml='', fbHtml='', actHtml='';
+    caze.options.forEach((opt,i)=>{ const letter=String.fromCharCode(65+i); optsHtml+=`<div class="option" data-opt-index="${i}"><div class="option-letter">${letter}</div><div>${opt.text}</div></div>`; });
+    if(answerGiven && selectedOptionIndex!==null){
+      const sel=caze.options[selectedOptionIndex]; const pts=sel.points;
+      fbHtml=`<div class="feedback-area"><div class="feedback-title">${pts===2?'✅ Верное решение':(pts===1?'⚠️ Частично верное решение':'❌ Неверное решение')}</div><div>${sel.feedback}</div><div>➕ +${pts} балл${pts!==1?'а':''}</div></div>`;
+      if(!isDone || pts>solvedPts) markCase(caze.id,pts);
+      actHtml=`<div class="action-buttons"><button class="btn btn-primary" id="nextCaseBtn">➡️ Следующий кейс</button><button class="btn" id="resetCaseBtn">🔄 Пройти заново</button></div>`;
+    } else { actHtml=`<div class="action-buttons"><button class="btn btn-primary" id="submitAnswerBtn" disabled>📌 Подтвердить ответ</button></div>`; }
+    document.getElementById('caseArea').innerHTML=`<div class="case-card"><div class="badge-level">${currentLevel.toUpperCase()} · кейс ${currentCaseIndex+1}/${casesDB[currentLevel].length} ${isDone?'✓ пройден':''}</div><div class="scenario">📋 ${caze.scenario}</div><div class="question">❓ ${caze.question}</div><div class="options" id="optionsContainer">${optsHtml}</div>${fbHtml}${actHtml}</div>`;
+    if(!answerGiven){
+      const opts=document.querySelectorAll('.option'), sub=document.getElementById('submitAnswerBtn');
+      opts.forEach(o=>o.onclick=()=>{ if(answerGiven) return; opts.forEach(x=>x.classList.remove('selected')); o.classList.add('selected'); selectedOptionIndex=parseInt(o.dataset.optIndex); if(sub){ sub.disabled=false; sub.style.opacity='1'; } });
+      if(sub) sub.onclick=()=>{ if(selectedOptionIndex!==null && !answerGiven){ answerGiven=true; renderCurrentCase(); }else alert('Выберите вариант ответа'); };
+    } else {
+      const nxt=document.getElementById('nextCaseBtn'), rst=document.getElementById('resetCaseBtn');
+      if(nxt) nxt.onclick=()=>{
+        if(currentCaseIndex+1<casesDB[currentLevel].length) currentCaseIndex++;
+        else if(isAllCasesCompleted(currentLevel)){
+          if(currentLevel==='junior') currentLevel='middle';
+          else if(currentLevel==='middle') currentLevel='expert';
+          else alert('🏆 Поздравляем! Вы прошли все кейсы уровня Эксперт! Не забудьте экспортировать PDF-отчёт.');
+          currentCaseIndex=0; answerGiven=false; selectedOptionIndex=null; renderLevelPanel(); renderCurrentCase(); return;
+        } else currentCaseIndex=0;
+        answerGiven=false; selectedOptionIndex=null; renderCurrentCase();
+      };
+      if(rst) rst.onclick=()=>{ answerGiven=false; selectedOptionIndex=null; renderCurrentCase(); };
+    }
+    document.getElementById('scoreDisplay').innerHTML=`📊 Общий счёт: ${calculateTotalScore(currentUser)} баллов · уровень ${currentLevel.toUpperCase()} · после всех кейсов экспортируйте PDF`;
+  }
+  loadUsers(); showRegistrationModal();
+</script>
+</body>
+</html>
